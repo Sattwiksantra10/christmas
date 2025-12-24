@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Snowflakes */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            font-family: Arial, sans-serif;
+            text-shadow: 0 0 5px #000;
+            animation: fall linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        .container {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        h1 {
+            color: white;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            color: #ffe6f0;
+            font-size: 1.5em;
+            margin-bottom: 40px;
+        }
+
+        /* Small Gift Box */
+        .small-gift {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 10px;
+            position: relative;
+            margin: 0 auto;
+            cursor: pointer;
+            transition: transform 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .small-gift:hover {
+            transform: scale(1.1);
+        }
+
+        .small-gift::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -5px;
+            right: -5px;
+            height: 15px;
+            background: #e74c3c;
+            transform: translateY(-50%);
+        }
+
+        .small-gift::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: -5px;
+            bottom: -5px;
+            width: 15px;
+            background: #e74c3c;
+            transform: translateX(-50%);
+        }
+
+        .bow {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+        }
+
+        .bow::before,
+        .bow::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #e74c3c;
+            border-radius: 50% 50% 0 50%;
+        }
+
+        .bow::before {
+            left: -5px;
+            transform: rotate(-45deg);
+        }
+
+        .bow::after {
+            right: -5px;
+            transform: rotate(45deg);
+        }
+
+        .tap-text {
+            color: white;
+            margin-top: 20px;
+            font-size: 1.2em;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* Snowman */
+        .snowman-container {
+            position: relative;
+            width: 200px;
+            height: 300px;
+            margin: 0 auto;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .snowman-container.dragging {
+            cursor: grabbing;
+        }
+
+        .snowman {
+            position: absolute;
+            transition: all 0.3s ease;
+        }
+
+        .snowman.falling {
+            animation: fallDown 0.8s ease-out forwards;
+        }
+
+        .snowman.standing {
+            animation: standUp 0.6s ease-out forwards;
+        }
+
+        @keyframes fallDown {
+            to {
+                transform: translateY(100px) rotate(90deg);
+            }
+        }
+
+        @keyframes standUp {
+            from {
+                transform: translateY(100px) rotate(90deg);
+            }
+            to {
+                transform: translateY(0) rotate(0deg);
+            }
+        }
+
+        .snowman-body {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .snowman-head {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .snowman-eyes {
+            display: flex;
+            justify-content: space-around;
+            width: 30px;
+            margin: 0 auto;
+            padding-top: 15px;
+        }
+
+        .eye {
+            width: 6px;
+            height: 6px;
+            background: black;
+            border-radius: 50%;
+        }
+
+        .snowman-nose {
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 15px solid orange;
+            margin: 5px auto;
+        }
+
+        .snowman-smile {
+            width: 20px;
+            height: 10px;
+            border: 2px solid black;
+            border-top: none;
+            border-radius: 0 0 20px 20px;
+            margin: 5px auto;
+        }
+
+        .speech-bubble {
+            display: none;
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 20px;
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5em;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            white-space: nowrap;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid white;
+        }
+
+        /* Messages List */
+        .messages-list {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .messages-list h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .messages-list p {
+            background: #f0f0f0;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 10px;
+            color: #333;
+        }
+
+        /* Flipping Boxes */
+        .flip-boxes-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+            max-width: 600px;
+        }
+
+        .flip-box {
+            width: 100px;
+            height: 100px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-box-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-box.flipped .flip-box-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-box-front, .flip-box-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .flip-box-front {
+            background: #e74c3c;
+            color: white;
+            font-size: 2em;
+        }
+
+        .flip-box-back {
+            background: #fff;
+            color: #667eea;
+            transform: rotateY(180deg);
+            padding: 10px;
+            font-size: 0.9em;
+            text-align: center;
+        }
+
+        /* Tic Tac Toe */
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            gap: 10px;
+            margin: 20px auto;
+            justify-content: center;
+        }
+
+        .game-cell {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            font-size: 3em;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .game-cell:hover:not(.taken) {
+            background: #f0f0f0;
+        }
+
+        .game-cell.taken {
+            cursor: not-allowed;
+        }
+
+        .game-status {
+            margin: 20px 0;
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        /* Spring Doll Popup */
+        .spring-doll-container {
+            display: none;
+            position: fixed;
+            bottom: -300px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            transition: bottom 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .spring-doll-container.active {
+            bottom: 50px;
+        }
+
+        .spring-box {
+            width: 150px;
+            height: 100px;
+            background: #e74c3c;
+            border-radius: 10px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .spring-doll {
+            position: absolute;
+            top: -150px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+        }
+
+        .doll-head {
+            width: 80px;
+            height: 80px;
+            background: #ffd700;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .doll-face {
+            font-size: 2em;
+            padding-top: 15px;
+        }
+
+        .doll-message {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            max-width: 250px;
+        }
+
+        /* Close Button */
+        .close-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .close-btn:hover {
+            background: #c0392b;
+        }
+
+        /* Footer */
+        footer {
+            position: fixed;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            z-index: 10;
+        }
+
+        /* Audio Control */
+        .audio-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Snowflakes -->
+    <div id="snowflakes"></div>
+
+    <!-- Audio Control -->
+    <button class="audio-control" id="audioControl">🔊 Music</button>
+    <audio id="bgMusic" loop>
+        <!-- Replace this URL with your Snowman by Sia song URL -->
+        <source src="Sia - Snowman [Official Video].mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Main Container -->
+    <div class="container">
+        <h1>Merry Christmas! 🎄</h1>
+        <p class="subtitle">For someone special ❤️</p>
+        
+        <div class="small-gift" id="smallGift">
+            <div class="bow"></div>
+        </div>
+        
+        <p class="tap-text">Tap me! 🎁</p>
+    </div>
+
+    <!-- Snowman Modal -->
+    <div class="modal" id="snowmanModal">
+        <div class="modal-content">
+            <h2>Pull the Snowman Down! ⬇️</h2>
+            <div class="snowman-container" id="snowmanContainer">
+                <div class="speech-bubble" id="speechBubble">Hi! 👋</div>
+                <div class="snowman" id="snowman">
+                    <div class="snowman-head">
+                        <div class="snowman-eyes">
+                            <div class="eye"></div>
+                            <div class="eye"></div>
+                        </div>
+                        <div class="snowman-nose"></div>
+                        <div class="snowman-smile"></div>
+                    </div>
+                    <div class="snowman-body"></div>
+                </div>
+            </div>
+            <div class="messages-list" id="messagesList">
+                <h3>Holiday Wishes 🎅</h3>
+                <p>🎄 May your days be merry and bright!</p>
+                <p>⭐ Wishing you joy and laughter this season!</p>
+                <p>❄️ May the magic of Christmas fill your heart!</p>
+                <p>🎁 Sending you warm wishes and cozy moments!</p>
+                <p>🌟 May this season bring you peace and happiness!</p>
+                <p>💝 You make every day feel like Christmas!</p>
+            </div>
+            <button class="close-btn" id="closeSnowman" style="display:none;">Continue ➡️</button>
+        </div>
+    </div>
+
+    <!-- Flip Boxes Modal -->
+    <div class="modal" id="flipBoxesModal">
+        <div class="modal-content">
+            <h2>Tap Each Box! 💝</h2>
+            <div class="flip-boxes-container" id="flipBoxes"></div>
+            <button class="close-btn" id="closeFlipBoxes" style="display:none;">Continue ➡️</button>
+        </div>
+    </div>
+
+    <!-- Tic Tac Toe Modal -->
+    <div class="modal" id="gameModal">
+        <div class="modal-content">
+            <h2>Candy 🍬 vs Cookies 🍪</h2>
+            <p class="game-status" id="gameStatus">Your turn! (You're Candy 🍬)</p>
+            <div class="game-board" id="gameBoard"></div>
+            <button class="close-btn" id="resetGame">Play Again</button>
+            <button class="close-btn" id="closeGame" style="display:none;">Finish! 🎉</button>
+        </div>
+    </div>
+
+   <!-- Spring Doll -->
+    <!--div class="spring-doll-container" id="springDoll">
+        <div class="spring-doll">
+            <div class="doll-head">
+                <div class="doll-face">😊</div>
+            </div>
+            <div class="doll-message">
+                <p><strong>Thanks for staying and helping me in my life! 💕</strong></p>
+                <p>Let me know how you like the gift!</p>
+            </div>
+        </div>
+        <div class="spring-box"></div>
+    </div -->
+
+    <footer>@sattwik</footer>
+
+    <script>
+        // Snowflakes
+        function createSnowflakes() {
+            const snowflakesContainer = document.getElementById('snowflakes');
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                snowflake.innerHTML = '❄';
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.animationDuration = Math.random() * 3 + 2 + 's';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.fontSize = Math.random() * 10 + 10 + 'px';
+                snowflakesContainer.appendChild(snowflake);
+            }
+        }
+        createSnowflakes();
+
+        // Audio Control
+        const audioControl = document.getElementById('audioControl');
+        const bgMusic = document.getElementById('bgMusic');
+        let isPlaying = false;
+
+        audioControl.addEventListener('click', () => {
+            if (isPlaying) {
+                bgMusic.pause();
+                audioControl.textContent = '🔇 Music';
+                isPlaying = false;
+            } else {
+                bgMusic.play();
+                audioControl.textContent = '🔊 Music';
+                isPlaying = true;
+            }
+        });
+
+        // Small Gift Click
+        let currentStep = 0;
+        const smallGift = document.getElementById('smallGift');
+        const snowmanModal = document.getElementById('snowmanModal');
+        const flipBoxesModal = document.getElementById('flipBoxesModal');
+        const gameModal = document.getElementById('gameModal');
+
+        smallGift.addEventListener('click', () => {
+            if (currentStep === 0) {
+                snowmanModal.classList.add('active');
+            }
+        });
+
+        // Snowman Drag
+        const snowmanContainer = document.getElementById('snowmanContainer');
+        const snowman = document.getElementById('snowman');
+        const speechBubble = document.getElementById('speechBubble');
+        const messagesList = document.getElementById('messagesList');
+        const closeSnowman = document.getElementById('closeSnowman');
+        
+        let startY = 0;
+        let currentY = 0;
+        let isDragging = false;
+        let hasBeenPulled = false;
+
+        function startDrag(e) {
+            if (hasBeenPulled) return;
+            isDragging = true;
+            startY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+            snowmanContainer.classList.add('dragging');
+        }
+
+        function drag(e) {
+            if (!isDragging || hasBeenPulled) return;
+            e.preventDefault();
+            currentY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+            const diff = currentY - startY;
+            
+            if (diff > 0) {
+                snowman.style.transform = `translateY(${diff}px)`;
+            }
+        }
+
+        function endDrag() {
+            if (!isDragging || hasBeenPulled) return;
+            isDragging = false;
+            snowmanContainer.classList.remove('dragging');
+            
+            const diff = currentY - startY;
+            
+            if (diff > 100) {
+                hasBeenPulled = true;
+                snowman.classList.add('falling');
+                
+                setTimeout(() => {
+                    snowman.classList.remove('falling');
+                    snowman.classList.add('standing');
+                    speechBubble.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        speechBubble.style.display = 'none';
+                        messagesList.style.display = 'block';
+                        closeSnowman.style.display = 'inline-block';
+                    }, 1500);
+                }, 800);
+            } else {
+                snowman.style.transform = 'translateY(0)';
+            }
+        }
+
+        snowmanContainer.addEventListener('mousedown', startDrag);
+        snowmanContainer.addEventListener('mousemove', drag);
+        snowmanContainer.addEventListener('mouseup', endDrag);
+        snowmanContainer.addEventListener('mouseleave', endDrag);
+        
+        snowmanContainer.addEventListener('touchstart', startDrag);
+        snowmanContainer.addEventListener('touchmove', drag);
+        snowmanContainer.addEventListener('touchend', endDrag);
+
+        closeSnowman.addEventListener('click', () => {
+            snowmanModal.classList.remove('active');
+            currentStep = 1;
+            showFlipBoxes();
+        });
+
+        // Flip Boxes
+        const words = ['You', 'are', 'my', 'cute', 'gift', 'for', 'ever'];
+        let flippedCount = 0;
+
+        function showFlipBoxes() {
+            const container = document.getElementById('flipBoxes');
+            container.innerHTML = '';
+            flippedCount = 0;
+            
+            words.forEach((word, index) => {
+                const box = document.createElement('div');
+                box.className = 'flip-box';
+                box.innerHTML = `
+                    <div class="flip-box-inner">
+                        <div class="flip-box-front">?</div>
+                        <div class="flip-box-back">${word}</div>
+                    </div>
+                `;
+                
+                box.addEventListener('click', () => {
+                    if (!box.classList.contains('flipped')) {
+                        box.classList.add('flipped');
+                        flippedCount++;
+                        
+                        if (flippedCount === words.length) {
+                            setTimeout(() => {
+                                document.getElementById('closeFlipBoxes').style.display = 'inline-block';
+                            }, 500);
+                        }
+                    }
+                });
+                
+                container.appendChild(box);
+            });
+            
+            flipBoxesModal.classList.add('active');
+        }
+
+        document.getElementById('closeFlipBoxes').addEventListener('click', () => {
+            flipBoxesModal.classList.remove('active');
+            currentStep = 2;
+            gameModal.classList.add('active');
+            initGame();
+        });
+
+        // Tic Tac Toe
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = '🍬';
+        let gameActive = true;
+        let moveCount = 0;
+
+        const winPatterns = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function initGame() {
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.innerHTML = '';
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = '🍬';
+            gameActive = true;
+            moveCount = 0;
+            document.getElementById('gameStatus').textContent = "Your turn! (You're Candy 🍬)";
+            document.getElementById('closeGame').style.display = 'none';
+            
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'game-cell';
+                cell.dataset.index = i;
+                cell.addEventListener('click', handleCellClick);
+                gameBoard.appendChild(cell);
+            }
+        }
+
+        function handleCellClick(e) {
+            const index = e.target.dataset.index;
+            
+            if (board[index] !== '' || !gameActive || currentPlayer !== '🍬') return;
+            
+            board[index] = currentPlayer;
+            e.target.textContent = currentPlayer;
+            e.target.classList.add('taken');
+            moveCount++;
+            
+            if (checkWin(currentPlayer)) {
+                document.getElementById('gameStatus').textContent = 'You won! 🎉';
+                gameActive = false;
+                document.getElementById('closeGame').style.display = 'inline-block';
+                return;
+            }
+            
+            currentPlayer = '🍪';
+            document.getElementById('gameStatus').textContent = "Cookie's turn...";
+            
+            setTimeout(() => {
+                aiMove();
+            }, 500);
+        }
+
+        function aiMove() {
+            if (!gameActive) return;
+            
+            // AI makes a losing move to let player win
+            const emptyCells = board.map((cell, idx) => cell === '' ? idx : null).filter(x => x !== null);
+            
+            if (emptyCells.length > 0) {
+                const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                board[randomIndex] = '🍪';
+                document.querySelectorAll('.game-cell')[randomIndex].textContent = '🍪';
+                document.querySelectorAll('.game-cell')[randomIndex].classList.add('taken');
+                
+                if (checkWin('🍪')) {
+                    document.getElementById('gameStatus').textContent = 'Cookie won! Try again!';
+                    gameActive = false;
+                    return;
+                }
+                
+                currentPlayer = '🍬';
+                document.getElementById('gameStatus').textContent = "Your turn! (You're Candy 🍬)";
+            }
+        }
+
+        function checkWin(player) {
+            return winPatterns.some(pattern => {
+                return pattern.every(index => board[index] === player);
+            });
+        }
+
+        document.getElementById('resetGame').addEventListener('click', initGame);
+
+        document.getElementById('closeGame').addEventListener('click', () => {
+            gameModal.classList.remove('active');
+            setTimeout(() => {
+                document.getElementById('springDoll').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('springDoll').classList.add('active');
+                }, 100);
+            }, 500);
+        });
+    </script>
+</body>
+</html>
